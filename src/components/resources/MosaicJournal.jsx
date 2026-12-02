@@ -6,7 +6,7 @@ import Magazine, { loadPdfjs } from './Magazine';
 export default function MosaicJournal({
   src,
   title = 'The Mosaic Journal',
-  description = 'beautiful prose, poetry, art & film from students. Happy reading (and swiping)!',
+  description = 'Beautiful prose, poetry, art & film from students. Happy reading (and swiping)!',
 }) {
   const [open, setOpen] = useState(false);
 
@@ -28,11 +28,11 @@ export default function MosaicJournal({
           <Cover src={src} />
         </button>
         <div className="text-center sm:text-left">
-          <h3 className="font-bold text-xl sm:text-2xl leading-tight">{title}</h3>
-          <p className="mt-2 text-gray-900">{description}</p>
+          <h3 className="font-bold text-base sm:text-lg leading-tight">{title}</h3>
+          <p className="mt-1 sm:mt-2 text-[13px] sm:text-base leading-snug text-gray-900">{description}</p>
           <button
             onClick={() => setOpen(true)}
-            className="mt-5 text-white text-sm font-bold px-5 py-2 rounded-[13px] shadow-md bg-[#A43522] transition hover:-translate-y-0.5 hover:brightness-90"
+            className="mt-3 sm:mt-4 text-white text-xs sm:text-sm font-bold px-3 py-1 sm:px-5 sm:py-2 rounded-[13px] shadow-md bg-[#A43522] transition hover:-translate-y-0.5 hover:brightness-90"
           >
             read the magazine →
           </button>
@@ -57,13 +57,14 @@ export default function MosaicJournal({
   );
 }
 
+/** Page 1 of the PDF, drawn as the cover thumbnail. */
 function Cover({ src }) {
   const ref = useRef();
   useEffect(() => {
     let task;
     loadPdfjs()
       .then(async (pdfjs) => {
-        task = pdfjs.getDocument(src);
+        task = pdfjs.getDocument({ url: src });
         const page = await (await task.promise).getPage(1);
         const vp = page.getViewport({ scale: 440 / page.getViewport({ scale: 1 }).width });
         Object.assign(ref.current, { width: vp.width, height: vp.height });

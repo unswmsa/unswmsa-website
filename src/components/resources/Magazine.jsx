@@ -29,7 +29,7 @@ export default function Magazine({ src, flipMs = 750 }) {
       try {
         const pdfjs = await loadPdfjs();
         if (dead) return;
-        task = pdfjs.getDocument(src);
+        task = pdfjs.getDocument({ url: src });
         doc = await task.promise;
         const vp = (await doc.getPage(1)).getViewport({ scale: 1 });
         if (dead) return;
@@ -52,7 +52,7 @@ export default function Magazine({ src, flipMs = 750 }) {
       const s = spreadH < 0.7 * singleH;
       const h = Math.max(50, s ? singleH : spreadH);
       Object.assign(book.style, { width: 2 * h * ratio + 'px', height: h + 'px' });
-      targetH = Math.min(3000, Math.round(h * Math.min(devicePixelRatio || 1, 2)));
+      targetH = Math.min(2400, Math.round(h * Math.min(devicePixelRatio || 1, 2)));
       if (s !== single) build(s);
       else { clearTimeout(timer); timer = setTimeout(renderNear, 150); }
     }
@@ -105,7 +105,7 @@ export default function Magazine({ src, flipMs = 750 }) {
     function renderNear() {
       if (dead) return;
       [0, -1, 1, -2, 2].forEach((o) => leaves[current + o]?.faces.forEach(render));
-      leaves.forEach((l, i) => Math.abs(i - current) > 6 && l.faces.forEach((f) => {
+      leaves.forEach((l, i) => Math.abs(i - current) > 4 && l.faces.forEach((f) => {
         if (f.h && !f.busy) { f.canvas.width = 0; f.h = 0; }
       }));
     }
@@ -125,6 +125,8 @@ export default function Magazine({ src, flipMs = 750 }) {
           Object.assign(f.canvas, { width: off.width, height: off.height });
           f.canvas.getContext('2d').drawImage(off, 0, 0);
           f.h = h;
+          off.width = off.height = 0; // free memory right away (Safari is slow to)
+          page.cleanup();
         } catch (e) { if (!dead) console.error(e); } finally { f.busy = false; }
       });
     }
@@ -137,12 +139,16 @@ export default function Magazine({ src, flipMs = 750 }) {
       l.faces[1].shade.style.opacity = a > -90 ? 0 : lift;
     }
 
+    // only pages near the reader stay in the layout, or iPhones run out of memory
     const restack = () => leaves.forEach((l, i) => {
-      if (!l.raf && drag?.leaf !== l) l.el.style.zIndex = i < current ? i + 1 : leaves.length - i;
+      const busy = l.raf || drag?.leaf === l;
+      l.el.style.display = busy || Math.abs(i - current) <= 2 ? '' : 'none';
+      if (!busy) l.el.style.zIndex = i < current ? i + 1 : leaves.length - i;
     });
 
     function animate(l, to) {
       cancelAnimationFrame(l.raf);
+      l.el.style.display = '';
       l.el.style.zIndex = ++z;
       const from = l.angle, t0 = performance.now(), dur = Math.max(180, (flipMs * Math.abs(to - from)) / 180);
       const step = (now) => {
@@ -176,6 +182,7 @@ export default function Magazine({ src, flipMs = 750 }) {
         Object.assign(drag, { leaf, fwd });
         cancelAnimationFrame(leaf.raf);
         leaf.raf = 0;
+        leaf.el.style.display = '';
         leaf.el.style.zIndex = ++z;
       }
       drag.vx = drag.vx * 0.6 + ((e.clientX - drag.lastX) / Math.max(1, e.timeStamp - drag.lastT)) * 0.4;
