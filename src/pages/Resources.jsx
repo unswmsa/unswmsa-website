@@ -1,6 +1,8 @@
 import { resources, duas, dhikr } from '../data/resourcesData';
 import { TERRACOTTA, RevealSection } from '../components/about/AboutComponents';
 import { ResourceCard, DuaCarousel } from '../components/resources/ResourcesComponents';
+import MosaicJournal from '../components/resources/MosaicJournal';
+import magazinePdf from '../assets/resources/magazine.pdf';
 
 function Resources() {
   return (
@@ -9,6 +11,12 @@ function Resources() {
         <h1 className="text-3xl font-bold mb-2">Resources</h1>
         <hr className="border-t-2" style={{ borderColor: TERRACOTTA }} />
       </div>
+
+      <RevealSection>
+        <div className="max-w-6xl mx-auto px-6 pt-10 md:pt-16">
+          <MosaicJournal src={magazinePdf} />
+        </div>
+      </RevealSection>
 
       <RevealSection>
         <div className="max-w-6xl mx-auto px-6 py-10 md:py-16">
